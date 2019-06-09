@@ -1,0 +1,57 @@
+# Créer un certificat autosigné pour un docker registry
+```
+openssl req -newkey rsa:4096 -nodes -sha256 -keyout /certs/domain.key -x509 -days 10000 -out /certs/domain.crt
+```
+* Mettre (par exemple) CN à: **registry.example.localnet**
+
+# Démarrage du registry avec les fichiers créés par la commande ci-dessus
+```
+mkdir -p /certs
+docker run -d --restart=always --name registry -v /certs:/certs -e REGISTRY_HTTP_ADDR=0.0.0.0:443 -e REGISTRY_HTTP_TLS_CERTIFICATE=/certs/domain.crt -e REGISTRY_HTTP_TLS_KEY=/certs/domain.key -p 443:443 registry:2
+```
+
+# Configuration de dnsmasq pour que registry.example.localnet pointe vers la bonne adresse IP
+* Dans **/etc/dnsmasq.d**, créer par exemple le fichier **localnet.conf** avec le contenu suivant:
+
+```
+address=/registry.example.localnet/1.2.3.4
+```
+
+* Redémarrer dnsmasq
+
+```
+systemctl stop dnsmasq 
+systemctl start dnsmasq 
+```
+
+# Configurer les docker node pour qu'ils interrogent le serveur dnsmasq pour les requêtes DNS
+* Dans le fichier **/etc/netplan/50-cloud-init.yaml** mettre le contenu suivant:
+
+```
+network:
+    ethernets:
+        eth0:
+            addresses:
+            - <node-ip-address>/24
+            gateway4: <gateway-ip-address>
+            nameservers:
+                addresses:
+                - <dnsmasq-ip-address>
+    version: 2
+```
+* Prise en compte de la nouvelle configuration
+```
+netplan apply
+```
+
+# Paramétrage du daemon docker pour accepter de travailler avec un registry distant non sécurisé
+* Dans le fichier **/etc/docker/daemon.json** mettre le contenu suivant:
+```
+{
+    "insecure-registries" : ["registry.localnet:5000"]
+}
+
+```
+
+
+ 
