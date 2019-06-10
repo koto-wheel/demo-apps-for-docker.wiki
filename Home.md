@@ -44,7 +44,7 @@ network:
 netplan apply
 ```
 
-# Paramétrage du daemon docker pour accepter de travailler avec un registry distant non sécurisé (obsolète)
+# Paramétrage du daemon docker pour accepter de travailler avec un registry distant non sécurisé
 * Dans le fichier **/etc/docker/daemon.json** mettre le contenu suivant:
 ```
 {
