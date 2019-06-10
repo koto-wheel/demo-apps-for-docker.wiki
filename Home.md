@@ -62,3 +62,37 @@ netplan apply
 ```
 docker stack deploy -c docker-compose.yml gethostname
 ```
+
+# Démarrage d'un daemon dockerd avec des labels
+* Dans le fichier **/etc/docker/daemon.json, ajouter une entrée comme suit:
+```
+{
+        "labels": [
+                "localnet.registry=yes"
+        ]
+}
+```
+
+# Pour démarrer un service qui ne devrait tourner que sur le noeud docker ayant le label ci-dessus positionné à yes
+* Dans le fichier **docker-compose.yml** avoir quelque chose comme ci-dessous:
+```
+services:
+  registry:
+    image: registry:2
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - engine.labels.localnet.registry == yes
+    environment:
+      REGISTRY_HTTP_ADDR: 0.0.0.0:443
+      REGISTRY_HTTP_TLS_CERTIFICATE: /certs/domain.crt
+      REGISTRY_HTTP_TLS_KEY: /certs/domain.key
+    volumes:
+      - "/certs:/certs"
+      - "/registry:/var/lib/registry"
+    ports:
+      - "443:443"
+```
+
+
