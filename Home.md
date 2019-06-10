@@ -64,7 +64,7 @@ docker stack deploy -c docker-compose.yml gethostname
 ```
 
 # Démarrage d'un daemon dockerd avec des labels
-* Dans le fichier **/etc/docker/daemon.json, ajouter une entrée comme suit:
+* Dans le fichier **/etc/docker/daemon.json**, ajouter une entrée comme suit:
 ```
 {
         "labels": [
