@@ -44,14 +44,21 @@ network:
 netplan apply
 ```
 
-# Paramétrage du daemon docker pour accepter de travailler avec un registry distant non sécurisé
+# Paramétrage du daemon docker pour accepter de travailler avec un registry distant non sécurisé (obsolète)
 * Dans le fichier **/etc/docker/daemon.json** mettre le contenu suivant:
 ```
 {
-    "insecure-registries" : ["registry.localnet:5000"]
+    "insecure-registries" : ["registry.example.localnet:5000"]
 }
 
 ```
 
+# Sécurisation du registry
+* Sur chaque noeud docker, il faut créer le répertoire **/etc/docker/certs.d/registry.example.localnet** puis copier dedans le fichier **domain.crt** (créé plus haut) en le renommant en **ca.crt**
+* Redémarrer le service docker
 
- 
+# Démarrage d'un service
+* Sur un manager du swarm, il faut lancer la commande suivante:
+```
+docker stack deploy -c docker-compose.yml gethostname
+```
